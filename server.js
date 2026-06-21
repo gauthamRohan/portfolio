@@ -12,6 +12,59 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = process.env.PORT || 3001;
+const GITHUB_MODELS_ENDPOINT = 'https://models.inference.ai.azure.com/chat/completions';
+const STOCK_KEYWORDS = ['stock', 'price', 'share', 'market', 'invest', 'buy', 'sell', 'ticker', 'trading', 'infy', 'aapl', 'tsla'];
+
+async function detectAndFetchStock(query, githubToken) {
+  const tickerResponse = await fetch(GITHUB_MODELS_ENDPOINT, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${githubToken}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      model: 'gpt-4o',
+      messages: [
+        {
+          role: 'system',
+          content: `You are a stock ticker extractor. Extract the stock ticker symbol from the user query.
+Rules:
+- For Indian companies use their US ADR ticker (Infosys->INFY, Wipro->WIT, TCS->INFY, Reliance->RELI)
+- For US companies use standard ticker (Apple->AAPL, Tesla->TSLA, Google->GOOGL, Microsoft->MSFT)
+- Return ONLY the ticker symbol in uppercase, nothing else
+- If no stock mentioned return exactly: NONE`
+        },
+        {
+          role: 'user',
+          content: query
+        }
+      ],
+      max_tokens: 10,
+      temperature: 0
+    })
+  });
+
+  if (!tickerResponse.ok) {
+    const body = await tickerResponse.text().catch(() => '');
+    throw new Error(`GitHub Models API returned ${tickerResponse.status}: ${body}`);
+  }
+
+  const tickerData = await tickerResponse.json();
+  const symbol = tickerData.choices?.[0]?.message?.content?.trim().toUpperCase() || 'NONE';
+
+  if (symbol === 'NONE') {
+    return null;
+  }
+
+  const stockResponse = await fetch(`https://rohan-stock-api-hnavgdhqdhcfg0hf.southeastasia-01.azurewebsites.net/api/StockAnalysis?symbol=${symbol}`);
+  if (!stockResponse.ok) {
+    const body = await stockResponse.text().catch(() => '');
+    throw new Error(`StockAnalysis API returned ${stockResponse.status}: ${body}`);
+  }
+
+  const stockData = await stockResponse.json();
+  return { symbol, stockData };
+}
 
 app.use(cors());
 app.use(express.json());
@@ -102,9 +155,33 @@ app.post('/api/chat', async (req, res) => {
       return res.status(500).json({ error: 'GITHUB_TOKEN not configured' });
     }
 
-    const endpoint = 'https://models.inference.ai.azure.com/chat/completions';
+    const hasStockKeyword = STOCK_KEYWORDS.some((keyword) => query.toLowerCase().includes(keyword));
+    if (hasStockKeyword) {
+      const stockResult = await detectAndFetchStock(query, githubToken);
+      if (stockResult) {
+        const { symbol, stockData } = stockResult;
+        const price = stockData.price || {};
+        const ai = stockData.ai || {};
+        const current = price.current ?? 'N/A';
+        const high = price.high ?? 'N/A';
+        const low = price.low ?? 'N/A';
+        const changePercent = price.changePercent ?? 0;
+        const recommendation = ai.recommendation || 'No recommendation';
+        const sentiment = ai.sentiment || 'Neutral';
+        const confidence = ai.confidence || 'N/A';
+        const analysis = ai.analysis || 'No analysis available.';
+        const keyFactor = ai.keyFactor || 'No key factor available.';
+        const headlines = Array.isArray(stockData.news) && stockData.news.length > 0
+          ? stockData.news.map((item) => `- ${item.headline || item.title || item}`).join('\n')
+          : 'No recent news';
 
-    const response = await fetch(endpoint, {
+        return res.json({
+          message: `Stock Bot: ${symbol}\n\nCurrent Price: $${current} (${changePercent > 0 ? '+' : ''}${changePercent}%)\nDay High: $${high}\nDay Low: $${low}\n\nAI Recommendation: ${recommendation}\nSentiment: ${sentiment}\nConfidence: ${confidence}\n\nAnalysis:\n${analysis}\n\nKey Factor:\n${keyFactor}\n\nRecent News:\n${headlines}`
+        });
+      }
+    }
+
+    const response = await fetch(GITHUB_MODELS_ENDPOINT, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${githubToken}`,

@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { FaCircleNotch, FaComments, FaPaperPlane, FaTimes } from 'react-icons/fa';
 
+const STOCK_KEYWORDS = ['stock', 'price', 'share', 'market', 'invest', 'buy', 'sell', 'ticker', 'trading', 'infy', 'aapl', 'tsla'];
+
 export default function RohanChat() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([
-    { id: 1, type: 'bot', text: "Hey! I am Rohan's AI assistant. Ask me anything about his experience, projects, or background." }
+    { id: 1, type: 'bot', text: "Hey! I am Rohan's AI assistant. Ask me anything about his experience, projects, or background.", stockShortcut: true }
   ]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -28,18 +30,23 @@ export default function RohanChat() {
     setIsLoading(true);
 
     try {
-      const searchResponse = await fetch('/api/search', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: inputValue })
-      });
+      const isStockQuery = STOCK_KEYWORDS.some((keyword) => inputValue.toLowerCase().includes(keyword));
+      let context = '';
 
-      if (!searchResponse.ok) {
-        throw new Error('Search failed');
+      if (!isStockQuery) {
+        const searchResponse = await fetch('/api/search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: inputValue })
+        });
+
+        if (searchResponse.ok) {
+          const searchData = await searchResponse.json();
+          context = searchData.context || '';
+        } else {
+          console.warn('Search request failed, continuing without portfolio context.');
+        }
       }
-
-      const searchData = await searchResponse.json();
-      const context = searchData.context || '';
 
       const chatResponse = await fetch('/api/chat', {
         method: 'POST',
@@ -87,6 +94,10 @@ export default function RohanChat() {
       e.preventDefault();
       handleSendMessage();
     }
+  };
+
+  const handleStockShortcut = () => {
+    setInputValue('Stock Bot: ');
   };
 
   return (
@@ -194,6 +205,7 @@ export default function RohanChat() {
                     padding: '10px 14px',
                     borderRadius: '14px',
                     wordWrap: 'break-word',
+                    whiteSpace: 'pre-wrap',
                     fontSize: '0.95rem',
                     lineHeight: '1.5',
                     background: msg.type === 'user'
@@ -204,6 +216,28 @@ export default function RohanChat() {
                   }}
                 >
                   {msg.text}
+                  {msg.stockShortcut && (
+                    <button
+                      type="button"
+                      onClick={handleStockShortcut}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        marginTop: '10px',
+                        padding: '7px 12px',
+                        borderRadius: '999px',
+                        border: '1px dashed rgba(96, 165, 250, 0.65)',
+                        background: 'rgba(59, 130, 246, 0.08)',
+                        color: '#dbeafe',
+                        cursor: 'pointer',
+                        fontSize: '0.82rem',
+                        fontWeight: 700
+                      }}
+                    >
+                      Stock Bot
+                    </button>
+                  )}
                 </div>
               </div>
             ))}
