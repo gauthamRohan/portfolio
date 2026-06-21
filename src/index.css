@@ -4,11 +4,11 @@
   --bg-0: #05070b;
   --bg-1: #0a0e14;
   --bg-2: #11161f;
-  --surface: rgba(255, 255, 255, 0.07);
-  --surface-2: rgba(255, 255, 255, 0.11);
-  --surface-3: rgba(255, 255, 255, 0.15);
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.12);
+  --surface: rgba(255, 255, 255, 0.055);
+  --surface-2: rgba(255, 255, 255, 0.09);
+  --surface-3: rgba(255, 255, 255, 0.13);
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.16);
   --text: #f6f8fb;
   --muted: #b7c0cf;
   --muted-2: #98a3b5;
@@ -16,7 +16,7 @@
   --accent-secondary: #60a5fa;
   --accent-glow: rgba(59, 130, 246, 0.28);
   --shadow: 0 24px 60px rgba(0, 0, 0, 0.34);
-  --glass-shadow: 0 20px 48px rgba(0, 0, 0, 0.26);
+  --glass-shadow: 0 22px 52px rgba(0, 0, 0, 0.24);
   --container: 1180px;
   --section-space: 4.6rem;
   --accent-warm: var(--accent-primary);
@@ -292,12 +292,13 @@ h4 {
   position: relative;
   overflow: hidden;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.05)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.035)),
+    radial-gradient(circle at top left, rgba(255, 255, 255, 0.12), transparent 42%),
     linear-gradient(180deg, var(--surface-2), var(--surface));
   border: 1px solid var(--border);
   box-shadow: var(--glass-shadow);
-  backdrop-filter: blur(18px) saturate(135%);
-  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
 }
 
 .stat-card::before,
@@ -315,7 +316,25 @@ h4 {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), transparent 42%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.18), transparent 40%);
+  pointer-events: none;
+}
+
+.stat-card::after,
+.detail-card::after,
+.skill-category::after,
+.project-card::after,
+.profile::after,
+.contact-card::after,
+.contact-form-card::after,
+.about-panel::after,
+.section-card::after,
+.spotlight-item::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.05);
   pointer-events: none;
 }
 
