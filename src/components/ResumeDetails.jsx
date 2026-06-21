@@ -1,48 +1,65 @@
 import React from 'react';
 import resumeData from '../data/resume.json';
-import { FaBriefcase, FaGraduationCap, FaTools, FaFilePdf, FaEnvelope } from 'react-icons/fa';
+import { FaBriefcase, FaEnvelope, FaFilePdf, FaGraduationCap, FaMapPin, FaTools } from 'react-icons/fa';
 
-function IconFor(section){
-  if(section === 'experience') return <FaBriefcase />;
-  if(section === 'education') return <FaGraduationCap />;
-  if(section === 'skills') return <FaTools />;
-  return <FaFilePdf />;
+function IconFor(section) {
+  if (section === 'experience') return <FaBriefcase />;
+  if (section === 'education') return <FaGraduationCap />;
+  return <FaTools />;
 }
 
-export default function ResumeDetails(){
+function cleanText(value) {
+  return String(value || '')
+    .replace(/â€¢/g, '')
+    .replace(/•/g, '')
+    .replace(/â€”/g, '-')
+    .trim();
+}
+
+export default function ResumeDetails() {
   const resume = resumeData || {};
   const sections = resume.sections || {};
+  const summary = (sections.summary || []).join(' ');
 
   return (
     <section id="resume" className="resume">
       <div className="container">
-        <h2>Resume</h2>
+        <div className="section-heading" data-reveal>
+          <span className="section-kicker">Resume</span>
+          <h2>Experience, education, and technical foundations in one place.</h2>
+          <p className="section-desc">
+            A concise snapshot of Rohan&apos;s profile, with emphasis on enterprise delivery and production-oriented ML work.
+          </p>
+        </div>
+
         <div className="resume-grid">
-          <aside className="resume-side">
+          <aside className="resume-side" data-reveal>
             <div className="profile">
-              <img src="https://rohanskt.github.io/web/images/Rohan.png" alt="Rohan" />
-              <h3>{resume.name || 'Rohan Sakthivel'}</h3>
-              <p className="muted">Data Scientist — Chennai</p>
-              <a className="btn" href="/resume.pdf" target="_blank" rel="noreferrer"><FaFilePdf style={{marginRight:8}}/>Download PDF</a>
+              <img src="/profile.jpg" alt="Rohan" />
+              <h3>{resume.name || 'Rohan Sakthivel P'}</h3>
+              <p className="muted">Data Scientist - Chennai, India</p>
+              <p className="profile-summary">{summary}</p>
+              <a className="btn btn-primary" href="/resume.pdf" target="_blank" rel="noreferrer">
+                <FaFilePdf /> Download Resume
+              </a>
             </div>
-            {sections.contact && (
-              <div className="card contact-card">
-                <h4>Contact</h4>
-                <p>{sections.contact.join(' ')}</p>
-                <a href="mailto:rohanpkg07@gmail.com">rohanpkg07@gmail.com</a>
-              </div>
-            )}
+
+            <div className="contact-card">
+              <h4>Quick Facts</h4>
+              <div className="contact-line"><FaMapPin /> Chennai, India</div>
+              <div className="contact-line"><FaEnvelope /> rohanpkg07@gmail.com</div>
+            </div>
           </aside>
 
           <div className="resume-main">
             {sections.experience && (
-              <div className="timeline-section">
+              <div className="timeline-section section-card" data-reveal style={{ '--delay': '80ms' }}>
                 <h3>{IconFor('experience')} Experience</h3>
                 <ul className="timeline">
                   {sections.experience.map((item, i) => (
                     <li key={i} className="timeline-item">
                       <div className="timeline-dot" />
-                      <div className="timeline-content">{item}</div>
+                      <div className="timeline-content">{cleanText(item)}</div>
                     </li>
                   ))}
                 </ul>
@@ -50,13 +67,13 @@ export default function ResumeDetails(){
             )}
 
             {sections.education && (
-              <div className="timeline-section">
+              <div className="timeline-section section-card" data-reveal style={{ '--delay': '140ms' }}>
                 <h3>{IconFor('education')} Education</h3>
                 <ul className="timeline">
                   {sections.education.map((item, i) => (
                     <li key={i} className="timeline-item">
                       <div className="timeline-dot" />
-                      <div className="timeline-content">{item}</div>
+                      <div className="timeline-content">{cleanText(item)}</div>
                     </li>
                   ))}
                 </ul>
@@ -64,32 +81,34 @@ export default function ResumeDetails(){
             )}
 
             {sections.skills && (
-              <div className="skills-section">
-                <h3><FaTools /> Skills</h3>
+              <div className="skills-section section-card" data-reveal style={{ '--delay': '200ms' }}>
+                <h3><FaTools /> Skills Snapshot</h3>
                 <div className="skills-list">
-                  {sections.skills.map((s, i) => (
-                    <span key={i} className="skill">{s}</span>
+                  {sections.skills.map((skill, i) => (
+                    <span key={i} className="skill">{cleanText(skill)}</span>
                   ))}
                 </div>
               </div>
             )}
 
             {sections.projects && (
-              <div className="projects-section">
-                <h3>Projects</h3>
+              <div className="projects-section section-card" data-reveal style={{ '--delay': '260ms' }}>
+                <h3>Highlighted Resume Project</h3>
                 <div className="card-list">
-                  {sections.projects.map((p, i) => (
-                    <div key={i} className="card small-card">{p}</div>
+                  {sections.projects.map((project, i) => (
+                    <div key={i} className="card small-card">{cleanText(project)}</div>
                   ))}
                 </div>
               </div>
             )}
 
             {sections.certifications && (
-              <div className="certs-section">
-                <h3>Certifications</h3>
-                <ul>
-                  {sections.certifications.map((c,i)=> <li key={i}>{c}</li>)}
+              <div className="certs-section section-card" data-reveal style={{ '--delay': '320ms' }}>
+                <h3>Certifications & Publication</h3>
+                <ul className="cert-list">
+                  {sections.certifications.map((certification, i) => (
+                    <li key={i}>{cleanText(certification)}</li>
+                  ))}
                 </ul>
               </div>
             )}

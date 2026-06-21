@@ -1,26 +1,46 @@
 import React from 'react';
-import { FaBrain } from 'react-icons/fa';
+import { FaArrowRight } from 'react-icons/fa';
 
-const profile = 'https://rohanskt.github.io/web/images/Rohan.png';
+const profile = '/profile.jpg';
 
 export default function Hero() {
   return (
     <section id="hero" className="hero">
       <div className="container hero-grid">
-        <div className="hero-copy">
-          <div className="hero-badge"><FaBrain /> Data Scientist</div>
-          <h2>Rohan Sakthivel P</h2>
-          <h3>Building ML solutions for enterprise-scale problems</h3>
-          <p>Data Scientist at TCS with 1+ years of experience in predictive modeling, ML pipelines, and agentic AI. Specialized in capacity forecasting, anomaly detection, and GenAI workflows on GCP and Kubeflow.</p>
+        <div className="hero-copy" data-reveal>
+          <div className="hero-badge">Data Scientist / ML Systems / GenAI</div>
+          <h1>Turning infrastructure data into reliable, human-friendly AI products.</h1>
+          <p className="hero-lead">
+            Rohan builds forecasting systems, anomaly detection pipelines, and agentic workflows for enterprise-scale environments with a strong focus on clarity, reliability, and measurable business value.
+          </p>
           <div className="hero-stats">
-            <div className="stat"><strong>1+</strong> years experience</div>
-            <div className="stat"><strong>3+</strong> production ML models</div>
-            <div className="stat"><strong>8.4</strong> CGPA</div>
+            <div className="stat-card">
+              <strong>1+ years</strong>
+              <span>Enterprise ML delivery</span>
+            </div>
+            <div className="stat-card">
+              <strong>2000+ servers</strong>
+              <span>Forecasting data scale</span>
+            </div>
+            <div className="stat-card">
+              <strong>95%+</strong>
+              <span>Migration success rate</span>
+            </div>
           </div>
-          <a className="btn" href="#contact">Get in touch</a>
+          <div className="hero-actions">
+            <a className="btn btn-primary" href="#projects">Explore Projects <FaArrowRight /></a>
+            <a className="btn btn-secondary" href="#contact">Let&apos;s Connect</a>
+          </div>
         </div>
-        <div className="hero-image">
-          <img src={profile} alt="Rohan" />
+
+        <div className="hero-visual" data-reveal style={{ '--delay': '120ms' }}>
+          <div className="portrait-card">
+            <img src={profile} alt="Rohan" className="hero-portrait" />
+          </div>
+          <div className="mini-panel mini-panel-center">
+            <span className="mini-label">Current Role</span>
+            <strong>TCS Data Scientist</strong>
+          </div>
         </div>
       </div>
     </section>
