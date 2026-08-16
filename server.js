@@ -12,47 +12,71 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = process.env.PORT || 3001;
-const GITHUB_MODELS_ENDPOINT = 'https://models.inference.ai.azure.com/chat/completions';
 const STOCK_KEYWORDS = ['stock', 'price', 'share', 'market', 'invest', 'buy', 'sell', 'ticker', 'trading', 'infy', 'aapl', 'tsla'];
 
-async function detectAndFetchStock(query, githubToken) {
-  const tickerResponse = await fetch(GITHUB_MODELS_ENDPOINT, {
+// Azure OpenAI (replaces the retired GitHub Models inference API)
+const AOAI_ENDPOINT = process.env.AZURE_OPENAI_ENDPOINT;
+const AOAI_KEY = process.env.AZURE_OPENAI_KEY;
+const AOAI_DEPLOYMENT = process.env.AZURE_OPENAI_DEPLOYMENT || 'gpt-5-nano';
+const AOAI_API_VERSION = process.env.AZURE_OPENAI_API_VERSION || '2025-04-01-preview';
+
+// gpt-5 models are reasoning models: they take max_completion_tokens (not max_tokens),
+// only support the default temperature, and bill hidden reasoning tokens as output.
+// reasoning_effort 'minimal' keeps that overhead — and the latency — down.
+async function callAzureOpenAI(messages, maxCompletionTokens) {
+  if (!AOAI_ENDPOINT || !AOAI_KEY) {
+    throw new Error('AZURE_OPENAI_ENDPOINT / AZURE_OPENAI_KEY not configured');
+  }
+
+  const url = `${AOAI_ENDPOINT.replace(/\/$/, '')}/openai/deployments/${AOAI_DEPLOYMENT}/chat/completions?api-version=${AOAI_API_VERSION}`;
+
+  const response = await fetch(url, {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${githubToken}`,
+      'api-key': AOAI_KEY,
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      model: 'gpt-4o',
-      messages: [
-        {
-          role: 'system',
-          content: `You are a stock ticker extractor. Extract the stock ticker symbol from the user query.
+      messages,
+      max_completion_tokens: maxCompletionTokens,
+      reasoning_effort: 'minimal'
+    })
+  });
+
+  if (!response.ok) {
+    const body = await response.text().catch(() => '');
+    throw new Error(`Azure OpenAI returned ${response.status}: ${body}`);
+  }
+
+  const data = await response.json();
+  return data.choices?.[0]?.message?.content ?? '';
+}
+
+async function detectAndFetchStock(query) {
+  // Budget is deliberately well above the ~5 tokens a ticker needs: reasoning tokens
+  // are drawn from the same allowance, and too small a cap returns empty content.
+  const raw = await callAzureOpenAI(
+    [
+      {
+        role: 'system',
+        content: `You are a stock ticker extractor. Extract the stock ticker symbol from the user query.
 Rules:
 - For Indian companies use their US ADR ticker (Infosys->INFY, Wipro->WIT, TCS->INFY, Reliance->RELI)
 - For US companies use standard ticker (Apple->AAPL, Tesla->TSLA, Google->GOOGL, Microsoft->MSFT)
 - Return ONLY the ticker symbol in uppercase, nothing else
 - If no stock mentioned return exactly: NONE`
-        },
-        {
-          role: 'user',
-          content: query
-        }
-      ],
-      max_tokens: 10,
-      temperature: 0
-    })
-  });
+      },
+      {
+        role: 'user',
+        content: query
+      }
+    ],
+    256
+  );
 
-  if (!tickerResponse.ok) {
-    const body = await tickerResponse.text().catch(() => '');
-    throw new Error(`GitHub Models API returned ${tickerResponse.status}: ${body}`);
-  }
+  const symbol = raw.trim().toUpperCase() || 'NONE';
 
-  const tickerData = await tickerResponse.json();
-  const symbol = tickerData.choices?.[0]?.message?.content?.trim().toUpperCase() || 'NONE';
-
-  if (symbol === 'NONE') {
+  if (symbol === 'NONE' || !/^[A-Z.]{1,10}$/.test(symbol)) {
     return null;
   }
 
@@ -80,7 +104,7 @@ if (isProduction) {
 app.post('/api/search', async (req, res) => {
   try {
     const { query } = req.body;
-    
+
     if (!query) {
       return res.status(400).json({ error: 'Query is required' });
     }
@@ -91,7 +115,7 @@ app.post('/api/search', async (req, res) => {
     }
 
     const endpoint = 'https://rohan-ai-search.search.windows.net/indexes/rohan-bio-index/docs/search?api-version=2021-04-30-Preview';
-    
+
     const response = await fetch(endpoint, {
       method: 'POST',
       headers: {
@@ -150,14 +174,13 @@ app.post('/api/chat', async (req, res) => {
       return res.status(400).json({ error: 'Query is required' });
     }
 
-    const githubToken = process.env.GITHUB_TOKEN;
-    if (!githubToken) {
-      return res.status(500).json({ error: 'GITHUB_TOKEN not configured' });
+    if (!AOAI_ENDPOINT || !AOAI_KEY) {
+      return res.status(500).json({ error: 'Azure OpenAI not configured' });
     }
 
     const hasStockKeyword = STOCK_KEYWORDS.some((keyword) => query.toLowerCase().includes(keyword));
     if (hasStockKeyword) {
-      const stockResult = await detectAndFetchStock(query, githubToken);
+      const stockResult = await detectAndFetchStock(query);
       if (stockResult) {
         const { symbol, stockData } = stockResult;
         const price = stockData.price || {};
@@ -181,38 +204,21 @@ app.post('/api/chat', async (req, res) => {
       }
     }
 
-    const response = await fetch(GITHUB_MODELS_ENDPOINT, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${githubToken}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: 'gpt-4o',
-        messages: [
-          {
-            role: 'system',
-            content: "You are Rohan Sakthivel P's personal AI assistant. Answer ONLY based on the context provided. Never use outside knowledge or make up information. If the answer is not in the context, say I don't have that information about Rohan. Be conversational and friendly."
-          },
-          {
-            role: 'user',
-            content: `Context: ${context}\n\nQuestion: ${query}`
-          }
-        ],
-        temperature: 0.7,
-        max_tokens: 500
-      })
-    });
+    const responseText = await callAzureOpenAI(
+      [
+        {
+          role: 'system',
+          content: "You are Rohan Sakthivel P's personal AI assistant. Answer ONLY based on the context provided. Never use outside knowledge or make up information. If the answer is not in the context, say I don't have that information about Rohan. Be conversational and friendly."
+        },
+        {
+          role: 'user',
+          content: `Context: ${context}\n\nQuestion: ${query}`
+        }
+      ],
+      1000
+    );
 
-    if (!response.ok) {
-      const body = await response.text().catch(() => '');
-      throw new Error(`GitHub Models API returned ${response.status}: ${body}`);
-    }
-
-    const data = await response.json();
-    const responseText = data.choices?.[0]?.message?.content || 'No response';
-
-    res.json({ message: responseText });
+    res.json({ message: responseText || 'No response' });
   } catch (error) {
     console.error('Chat error:', error);
     res.status(500).json({ error: 'Chat failed', message: 'Assistant temporarily unavailable.' });
