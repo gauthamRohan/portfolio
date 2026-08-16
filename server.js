@@ -116,6 +116,11 @@ app.post('/api/search', async (req, res) => {
 
     const endpoint = 'https://rohan-ai-search.search.windows.net/indexes/rohan-bio-index/docs/search?api-version=2021-04-30-Preview';
 
+    // The bio knowledge base is a couple dozen short sections, cheap to send
+    // in full. Selective top-5 BM25 retrieval on such a small, keyword-sparse
+    // corpus was dropping the right section for plainly worded questions
+    // (e.g. "what is rohan studying" never matched the EDUCATION doc), so
+    // every query now gets the whole corpus and lets the model pick.
     const response = await fetch(endpoint, {
       method: 'POST',
       headers: {
@@ -123,12 +128,11 @@ app.post('/api/search', async (req, res) => {
         'api-key': searchKey
       },
       body: JSON.stringify({
-        search: query,
-        top: 5
+        search: '*',
+        top: 50
       })
     });
 
-    // If Azure Search returns an error, include the body for easier debugging
     if (!response.ok) {
       const body = await response.text().catch(() => '');
       throw new Error(`Azure Search returned ${response.status}: ${body}`);
@@ -136,27 +140,10 @@ app.post('/api/search', async (req, res) => {
 
     const data = await response.json();
     const results = data.value || [];
-    let context = results
+    const context = results
       .map(item => item.content || item.text || '')
       .filter(Boolean)
       .join('\n\n');
-
-    // If context is too short, fetch ALL bio sections
-    if (!context || context.length < 100) {
-      const allResponse = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'api-key': searchKey
-        },
-        body: JSON.stringify({ search: '*', top: 7 })
-      });
-      const allData = await allResponse.json();
-      context = (allData.value || [])
-        .map(item => item.content || '')
-        .filter(Boolean)
-        .join('\n\n');
-    }
 
     res.json({ context, results });
   } catch (error) {
