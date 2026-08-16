@@ -1,36 +1,36 @@
 import React from 'react';
-import { FaCloud, FaCode, FaCog, FaDatabase, FaRobot } from 'react-icons/fa';
+import { FaCloud, FaCode, FaCog, FaDatabase, FaRobot, FaChartBar } from 'react-icons/fa';
 
 const categories = [
   {
-    name: 'Core Languages',
-    color: '#ff7a45',
+    name: 'Programming',
     icon: <FaCode />,
-    skills: ['Python', 'C', 'REST APIs', 'Scripting']
+    skills: ['Python', 'SQL', 'C']
   },
   {
-    name: 'Modeling & Data',
-    color: '#27e1c1',
+    name: 'Machine Learning',
     icon: <FaDatabase />,
-    skills: ['EDA', 'Feature Engineering', 'Model Training', 'Evaluation', 'Deep Learning', 'SMOTE']
+    skills: ['Scikit-learn', 'XGBoost', 'Prophet', 'Pandas', 'NumPy', 'Feature Engineering', 'Time-Series Forecasting', 'Classification']
   },
   {
-    name: 'MLOps & Cloud',
-    color: '#ffd166',
-    icon: <FaCloud />,
-    skills: ['GCP', 'Kubeflow', 'Docker', 'Jupyter', 'Pandas', 'Scikit-learn']
-  },
-  {
-    name: 'GenAI Systems',
-    color: '#ff4d8d',
+    name: 'Generative AI & LLMs',
     icon: <FaRobot />,
-    skills: ['RAG', 'Vector DB', 'Agents', 'Guardrails', 'LLM Orchestration']
+    skills: ['Azure OpenAI', 'OpenAI API', 'RAG', 'Vector Databases', 'Azure AI Search', 'Microsoft Agent Framework', 'LangChain', 'Prompt Engineering', 'Guardrails']
   },
   {
-    name: 'Automation',
-    color: '#8eff80',
+    name: 'Cloud & MLOps',
+    icon: <FaCloud />,
+    skills: ['Azure Web Apps', 'Azure Functions', 'Google Cloud Platform', 'Docker', 'Kubeflow Pipelines']
+  },
+  {
+    name: 'Web & Automation',
     icon: <FaCog />,
-    skills: ['Python Scripts', 'Workflow Design', 'n8n', 'Web Scraping', 'Flask']
+    skills: ['React', 'Node.js', 'REST APIs', 'Python Automation', 'Web Scraping']
+  },
+  {
+    name: 'Visualization',
+    icon: <FaChartBar />,
+    skills: ['Looker Studio', 'Matplotlib', 'Seaborn']
   }
 ];
 
@@ -42,7 +42,8 @@ export default function TechStack() {
           <span className="section-kicker">Skills</span>
           <h2>Modern tooling for production-grade ML work.</h2>
           <p className="section-desc">
-            A stack shaped around deployment, experimentation, and shipping useful systems inside complex environments.
+            A stack shaped around deployment, experimentation, and shipping useful systems inside complex
+            enterprise environments.
           </p>
         </div>
 
@@ -51,15 +52,12 @@ export default function TechStack() {
             <article
               key={cat.name}
               className="skill-category"
-              style={{ '--skill-accent': cat.color, '--delay': `${i * 70}ms` }}
+              style={{ '--delay': `${i * 60}ms` }}
               data-reveal
             >
               <div className="skill-category-head">
                 <div className="skill-category-icon">{cat.icon}</div>
-                <div>
-                  <h3>{cat.name}</h3>
-                  <p>{cat.skills.length} tools and capabilities</p>
-                </div>
+                <h3>{cat.name}</h3>
               </div>
               <div className="skill-items">
                 {cat.skills.map((skill) => (

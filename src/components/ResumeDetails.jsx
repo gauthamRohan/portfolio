@@ -16,6 +16,11 @@ function cleanText(value) {
     .trim();
 }
 
+function splitLink(value) {
+  const [text, url] = String(value || '').split(' | ');
+  return { text: cleanText(text), url: url && url.startsWith('http') ? url.trim() : null };
+}
+
 export default function ResumeDetails() {
   const resume = resumeData || {};
   const sections = resume.sections || {};
@@ -37,7 +42,7 @@ export default function ResumeDetails() {
             <div className="profile">
               <img src="/profile.jpg" alt="Rohan" />
               <h3>{resume.name || 'Rohan Sakthivel P'}</h3>
-              <p className="muted">Data Scientist - Chennai, India</p>
+              <p className="muted">AI/ML Engineer - Chennai, India</p>
               <p className="profile-summary">{summary}</p>
               <a className="btn btn-primary" href="/resume.pdf" target="_blank" rel="noreferrer">
                 <FaFilePdf /> Download Resume
@@ -106,9 +111,20 @@ export default function ResumeDetails() {
               <div className="certs-section section-card" data-reveal style={{ '--delay': '320ms' }}>
                 <h3>Certifications & Publication</h3>
                 <ul className="cert-list">
-                  {sections.certifications.map((certification, i) => (
-                    <li key={i}>{cleanText(certification)}</li>
-                  ))}
+                  {sections.certifications.map((certification, i) => {
+                    const { text, url } = splitLink(certification);
+                    return (
+                      <li key={i}>
+                        {url ? (
+                          <a href={url} target="_blank" rel="noreferrer" className="cert-link">
+                            {text}
+                          </a>
+                        ) : (
+                          text
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             )}

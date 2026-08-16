@@ -3,52 +3,52 @@ import { FaArrowRight, FaChartBar, FaCog, FaDatabase, FaRobot } from 'react-icon
 
 const projects = [
   {
+    title: 'Infrastructure Intelligence Platform',
+    category: 'Agentic AI Platform',
+    icon: <FaRobot />,
+    desc: 'Architected an AI-led incident autonomy platform on Azure Web Apps, using Azure Functions for agent orchestration via the Microsoft Agent Framework and Azure AI Search for retrieval over technical documentation. Orchestrated agents triage Windows, Linux, Storage, and Backup incidents end to end.',
+    impact: 'Cut resolution time by 40% and lifted SLA compliance to 99%',
+    tech: ['Azure Web Apps', 'Azure Functions', 'MAF', 'Azure AI Search']
+  },
+  {
     title: 'Capacity Forecasting System',
     category: 'ML Pipeline',
     icon: <FaChartBar />,
-    desc: 'Developed a forecasting model on CPU and memory utilization across 2000+ servers using time-series patterns and predictive modeling.',
-    impact: 'Enabled proactive infrastructure scaling before resource exhaustion',
-    tech: ['Python', 'GCP', 'Time Series', 'ML Pipelines']
+    desc: 'Time-series ML model over CPU and memory telemetry from 2,000+ enterprise servers, predicting future demand trends and enabling proactive infrastructure scaling.',
+    impact: 'Prevented resource exhaustion across enterprise infrastructure',
+    tech: ['Python', 'GCP', 'Time Series', 'Prophet']
   },
   {
-    title: 'Client Roaming Prediction Model',
-    category: 'ML Model',
+    title: 'Client Roaming Success Prediction',
+    category: 'ML Classification',
     icon: <FaDatabase />,
-    desc: 'Built a predictive workflow around wireless session behavior to catch roaming failures before they reached end users.',
-    impact: 'Improved network reliability across enterprise environments',
-    tech: ['Python', 'Pandas', 'Scikit-learn', 'Pattern Analysis']
-  },
-  {
-    title: 'Agentic Backup Monitoring Dashboard',
-    category: 'GenAI System',
-    icon: <FaRobot />,
-    desc: 'Designed an autonomous backup monitoring experience that checks job health, triggers alerts, and drafts incident summaries.',
-    impact: 'Delivered faster monitoring and clearer incident response context',
-    tech: ['LLMs', 'Agents', 'GenAI', 'Kubeflow']
-  },
-  {
-    title: 'Osteosarcoma Detection using CNN',
-    category: 'Deep Learning',
-    icon: <FaCog />,
-    desc: 'Created an end-to-end classification pipeline for bone cancer cell detection with strong accuracy and balanced training data.',
-    impact: 'Shipped as a Flask interface for practical medical usage',
-    tech: ['Deep Learning', 'CNN', 'SMOTE', 'Flask']
-  },
-  {
-    title: 'Stock Sentiment Analysis Bot',
-    category: 'NLP Automation',
-    icon: <FaChartBar />,
-    desc: 'Automated financial-news scraping, sentiment scoring, and structured buy-sell-hold updates into a Discord bot workflow.',
-    impact: 'Created real-time, digestible market intelligence',
-    tech: ['NLP', 'n8n', 'Web Scraping', 'APIs']
+    desc: 'ML classification model analyzing wireless session patterns to proactively identify roaming failures, with predictions surfaced as business-facing KPIs.',
+    impact: 'Improved enterprise network reliability across sites via a Looker Studio dashboard',
+    tech: ['Python', 'Scikit-learn', 'Looker Studio']
   },
   {
     title: 'Enterprise Device Migration Automation',
     category: 'Python Automation',
     icon: <FaCog />,
-    desc: 'Built Python automation for large-scale device migration with metadata validation, REST integrations, and resilient error handling.',
-    impact: 'Reduced delivery time from 1 year to 6 months with 95%+ success',
-    tech: ['Python', 'REST APIs', 'Automation', 'Error Handling']
+    desc: 'Production Python automation for large-scale AOS device migration across enterprise infrastructure, integrating REST APIs for metadata extraction, validation, and execution with full error handling.',
+    impact: 'Replaced ~15 engineers across 2 shifts, cutting the timeline from 12 months to 6 at a 95%+ success rate',
+    tech: ['Python', 'REST APIs', 'Automation']
+  },
+  {
+    title: 'Stock Sentiment Analysis Bot',
+    category: 'NLP Automation',
+    icon: <FaChartBar />,
+    desc: 'Autonomous stock analysis web application using GPT to scrape and aggregate real-time financial news, performing entity-level sentiment analysis and converting it into structured buy/sell/hold signals.',
+    impact: 'Delivered through this portfolio’s own chatbot for on-demand market insight',
+    tech: ['GPT', 'NLP', 'Azure Functions']
+  },
+  {
+    title: 'Personal Portfolio Platform',
+    category: 'Full-Stack GenAI',
+    icon: <FaRobot />,
+    desc: 'This site — designed, built, and deployed on Azure App Service, with an integrated RAG chatbot personal assistant extended with stock and weather agents for real-time information retrieval.',
+    impact: 'A live demonstration of the same agentic patterns used in production',
+    tech: ['React', 'Azure App Service', 'Azure OpenAI', 'RAG']
   }
 ];
 
@@ -63,7 +63,7 @@ export default function Projects() {
           <span className="section-kicker">Projects</span>
           <h2>Work that balances ML depth with operational impact.</h2>
           <p className="section-desc">
-            Enterprise systems and hands-on builds across forecasting, automation, deep learning, and GenAI.
+            Enterprise systems and hands-on builds across agentic AI, forecasting, automation, and NLP.
           </p>
         </div>
 

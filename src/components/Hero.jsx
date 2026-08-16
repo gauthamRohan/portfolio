@@ -8,23 +8,24 @@ export default function Hero() {
     <section id="hero" className="hero">
       <div className="container hero-grid">
         <div className="hero-copy" data-reveal>
-          <div className="hero-badge">Data Scientist / ML Systems / GenAI</div>
-          <h1>Turning infrastructure data into reliable, human-friendly AI products.</h1>
+          <div className="hero-badge">AI/ML Engineer &middot; GenAI &amp; Agentic Systems</div>
+          <h1>Turning infrastructure data into <em>reliable</em> AI products.</h1>
           <p className="hero-lead">
-            Rohan builds forecasting systems, anomaly detection pipelines, and agentic workflows for enterprise-scale environments with a strong focus on clarity, reliability, and measurable business value.
+            Rohan builds forecasting systems, agentic incident-response platforms, and production GenAI workflows
+            for enterprise-scale environments &mdash; with a focus on clarity, reliability, and measurable business value.
           </p>
           <div className="hero-stats">
             <div className="stat-card">
-              <strong>1+ years</strong>
-              <span>Enterprise ML delivery</span>
+              <strong>2+ yrs</strong>
+              <span>Enterprise AI/ML delivery</span>
             </div>
             <div className="stat-card">
-              <strong>2000+ servers</strong>
-              <span>Forecasting data scale</span>
+              <strong>40%</strong>
+              <span>Faster incident resolution</span>
             </div>
             <div className="stat-card">
-              <strong>95%+</strong>
-              <span>Migration success rate</span>
+              <strong>99%</strong>
+              <span>SLA compliance lifted</span>
             </div>
           </div>
           <div className="hero-actions">
@@ -39,7 +40,7 @@ export default function Hero() {
           </div>
           <div className="mini-panel mini-panel-center">
             <span className="mini-label">Current Role</span>
-            <strong>TCS Data Scientist</strong>
+            <strong>AI/ML Engineer, TCS &middot; IKEA</strong>
           </div>
         </div>
       </div>

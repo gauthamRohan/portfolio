@@ -108,15 +108,15 @@ export default function RohanChat() {
           position: 'fixed',
           bottom: '1.5rem',
           right: '1.5rem',
-          width: '60px',
-          height: '60px',
+          width: '58px',
+          height: '58px',
           borderRadius: '50%',
-          border: 'none',
-          background: 'linear-gradient(135deg, var(--accent-warm) 0%, var(--accent-cool) 100%)',
-          color: '#081120',
-          fontSize: '20px',
+          border: '1px solid #211d16',
+          background: '#211d16',
+          color: '#f6f1e6',
+          fontSize: '19px',
           cursor: 'pointer',
-          boxShadow: '0 18px 35px rgba(10, 22, 45, 0.45)',
+          boxShadow: '0 14px 30px rgba(33, 29, 22, 0.28)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -137,42 +137,42 @@ export default function RohanChat() {
             right: '1rem',
             width: 'min(400px, calc(100vw - 2rem))',
             height: '500px',
-            backgroundColor: '#101b33',
-            borderRadius: '24px',
-            boxShadow: '0 30px 60px rgba(2, 8, 20, 0.55)',
+            backgroundColor: '#fdfaf3',
+            borderRadius: '6px',
+            boxShadow: '0 26px 56px rgba(33, 29, 22, 0.22)',
             display: 'flex',
             flexDirection: 'column',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
+            border: '1px solid #211d16',
             zIndex: 999,
             animation: 'slideUp 0.3s ease'
           }}
         >
           <div
             style={{
-              padding: '1rem',
-              borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+              padding: '1rem 1.1rem',
+              borderBottom: '1px solid rgba(33, 29, 22, 0.14)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              background: 'linear-gradient(135deg, rgba(255, 122, 69, 0.14), rgba(39, 225, 193, 0.14))'
+              background: '#ece3cf'
             }}
           >
-            <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700, color: '#f5f7ff' }}>Chat with Rohan</h3>
+            <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, fontFamily: "'Fraunces', Georgia, serif", color: '#211d16' }}>Chat with Rohan</h3>
             <button
               onClick={() => setIsOpen(false)}
               style={{
                 background: 'none',
                 border: 'none',
-                color: '#98a8c7',
-                fontSize: '1.2rem',
+                color: '#8a8271',
+                fontSize: '1.1rem',
                 cursor: 'pointer',
                 transition: 'color 0.2s'
               }}
               onMouseEnter={(e) => {
-                e.target.style.color = '#fff';
+                e.target.style.color = '#211d16';
               }}
               onMouseLeave={(e) => {
-                e.target.style.color = '#98a8c7';
+                e.target.style.color = '#8a8271';
               }}
             >
               <FaTimes />
@@ -187,7 +187,7 @@ export default function RohanChat() {
               display: 'flex',
               flexDirection: 'column',
               gap: '12px',
-              background: '#0b1427'
+              background: '#f6f1e6'
             }}
           >
             {messages.map((msg) => (
@@ -203,16 +203,14 @@ export default function RohanChat() {
                   style={{
                     maxWidth: '85%',
                     padding: '10px 14px',
-                    borderRadius: '14px',
+                    borderRadius: '4px',
                     wordWrap: 'break-word',
                     whiteSpace: 'pre-wrap',
-                    fontSize: '0.95rem',
+                    fontSize: '0.93rem',
                     lineHeight: '1.5',
-                    background: msg.type === 'user'
-                      ? 'linear-gradient(135deg, var(--accent-warm) 0%, #ff4d8d 100%)'
-                      : 'rgba(255, 255, 255, 0.05)',
-                    color: msg.type === 'user' ? '#fff' : '#e0e7ff',
-                    border: msg.type === 'bot' ? '1px solid rgba(255, 255, 255, 0.08)' : 'none'
+                    background: msg.type === 'user' ? '#211d16' : '#fdfaf3',
+                    color: msg.type === 'user' ? '#f6f1e6' : '#211d16',
+                    border: msg.type === 'bot' ? '1px solid rgba(33, 29, 22, 0.14)' : 'none'
                   }}
                 >
                   {msg.text}
@@ -225,14 +223,15 @@ export default function RohanChat() {
                         alignItems: 'center',
                         justifyContent: 'center',
                         marginTop: '10px',
-                        padding: '7px 12px',
-                        borderRadius: '999px',
-                        border: '1px dashed rgba(96, 165, 250, 0.65)',
-                        background: 'rgba(59, 130, 246, 0.08)',
-                        color: '#dbeafe',
+                        padding: '6px 11px',
+                        borderRadius: '3px',
+                        border: '1px dashed #b5401f',
+                        background: 'rgba(181, 64, 31, 0.08)',
+                        color: '#7c2a12',
                         cursor: 'pointer',
-                        fontSize: '0.82rem',
-                        fontWeight: 700
+                        fontSize: '0.78rem',
+                        fontWeight: 600,
+                        fontFamily: "'IBM Plex Mono', monospace"
                       }}
                     >
                       Stock Bot
@@ -247,16 +246,16 @@ export default function RohanChat() {
                 <div
                   style={{
                     padding: '10px 14px',
-                    borderRadius: '12px',
-                    background: 'rgba(255, 255, 255, 0.05)',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    borderRadius: '4px',
+                    background: '#fdfaf3',
+                    border: '1px solid rgba(33, 29, 22, 0.14)',
                     display: 'flex',
                     gap: '6px',
                     alignItems: 'center'
                   }}
                 >
-                  <FaCircleNotch style={{ animation: 'spin 1s linear infinite', color: 'var(--accent-cool)' }} />
-                  <span style={{ color: '#98a8c7', fontSize: '0.9rem' }}>Thinking...</span>
+                  <FaCircleNotch style={{ animation: 'spin 1s linear infinite', color: '#b5401f' }} />
+                  <span style={{ color: '#8a8271', fontSize: '0.88rem' }}>Thinking...</span>
                 </div>
               </div>
             )}
@@ -267,10 +266,10 @@ export default function RohanChat() {
           <div
             style={{
               padding: '1rem',
-              borderTop: '1px solid rgba(255, 255, 255, 0.1)',
+              borderTop: '1px solid rgba(33, 29, 22, 0.14)',
               display: 'flex',
               gap: '8px',
-              background: '#101b33'
+              background: '#ece3cf'
             }}
           >
             <input
@@ -283,11 +282,11 @@ export default function RohanChat() {
               style={{
                 flex: 1,
                 padding: '10px 14px',
-                borderRadius: '12px',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
-                background: 'rgba(255, 255, 255, 0.04)',
-                color: '#fff',
-                fontSize: '0.95rem',
+                borderRadius: '4px',
+                border: '1px solid rgba(33, 29, 22, 0.2)',
+                background: '#fdfaf3',
+                color: '#211d16',
+                fontSize: '0.93rem',
                 fontFamily: 'inherit',
                 outline: 'none',
                 transition: 'all 0.2s',
@@ -295,12 +294,10 @@ export default function RohanChat() {
                 opacity: isLoading ? 0.6 : 1
               }}
               onFocus={(e) => {
-                e.target.style.borderColor = 'var(--accent-cool)';
-                e.target.style.background = 'rgba(255, 255, 255, 0.08)';
+                e.target.style.borderColor = '#b5401f';
               }}
               onBlur={(e) => {
-                e.target.style.borderColor = 'rgba(255, 255, 255, 0.08)';
-                e.target.style.background = 'rgba(255, 255, 255, 0.04)';
+                e.target.style.borderColor = 'rgba(33, 29, 22, 0.2)';
               }}
             />
             <button
@@ -309,12 +306,10 @@ export default function RohanChat() {
               style={{
                 width: '44px',
                 height: '44px',
-                borderRadius: '12px',
+                borderRadius: '4px',
                 border: 'none',
-                background: isLoading || !inputValue.trim()
-                  ? 'rgba(255, 255, 255, 0.14)'
-                  : 'linear-gradient(135deg, var(--accent-warm) 0%, var(--accent-cool) 100%)',
-                color: '#081120',
+                background: isLoading || !inputValue.trim() ? 'rgba(33, 29, 22, 0.16)' : '#211d16',
+                color: '#f6f1e6',
                 cursor: isLoading || !inputValue.trim() ? 'not-allowed' : 'pointer',
                 display: 'flex',
                 alignItems: 'center',
