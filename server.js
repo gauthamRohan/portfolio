@@ -52,6 +52,36 @@ async function callAzureOpenAI(messages, maxCompletionTokens) {
   return data.choices?.[0]?.message?.content ?? '';
 }
 
+// The agent service (LangGraph + MCP tools) answers chat when it is reachable.
+// It replaces the keyword-triggered stock branch below with real tool
+// selection, and handles weather as well. If it is unavailable — cold start,
+// rate limit, bad deploy — we fall back to the original direct-completion path
+// so the chatbot degrades instead of erroring.
+const AGENT_URL = process.env.AGENT_URL;
+const AGENT_TIMEOUT_MS = Number(process.env.AGENT_TIMEOUT_MS || 60000);
+
+async function askAgent(query, context) {
+  if (!AGENT_URL) return null;
+
+  const response = await fetch(`${AGENT_URL.replace(/\/$/, '')}/chat`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query, context: context || '' }),
+    signal: AbortSignal.timeout(AGENT_TIMEOUT_MS)
+  });
+
+  if (!response.ok) {
+    const body = await response.text().catch(() => '');
+    throw new Error(`Agent returned ${response.status}: ${body}`);
+  }
+
+  const data = await response.json();
+  if (!data.message) throw new Error('Agent returned an empty message');
+
+  console.log(`[agent] tools=${JSON.stringify(data.tools_used || [])} steps=${data.steps}`);
+  return data.message;
+}
+
 async function detectAndFetchStock(query) {
   // Budget is deliberately well above the ~5 tokens a ticker needs: reasoning tokens
   // are drawn from the same allowance, and too small a cap returns empty content.
@@ -163,6 +193,18 @@ app.post('/api/chat', async (req, res) => {
 
     if (!AOAI_ENDPOINT || !AOAI_KEY) {
       return res.status(500).json({ error: 'Azure OpenAI not configured' });
+    }
+
+    // Try the agent service first; fall back to the legacy path on any failure.
+    if (AGENT_URL) {
+      try {
+        const agentReply = await askAgent(query, context);
+        if (agentReply) {
+          return res.json({ message: agentReply });
+        }
+      } catch (agentError) {
+        console.error('[agent] falling back to direct completion:', agentError.message);
+      }
     }
 
     const hasStockKeyword = STOCK_KEYWORDS.some((keyword) => query.toLowerCase().includes(keyword));
